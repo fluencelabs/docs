@@ -29,6 +29,8 @@ Each launch creates one agent on one machine:
 
 An agent that stopped or failed stays in your list with its conversation, but takes no more messages.
 
+A preset can also define subagents: named helpers with their own model and instructions, which the agent calls for subtasks. A subagent runs on the machine of its agent. See [Delegate work to subagents](./presets.md#delegate-work-to-subagents).
+
 The agent runs [OpenCode](https://opencode.ai). The models it can use come from the AI providers that you connect.
 
 ## What an agent gets at launch

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-description: "GPU Cloud API v3: find GPU offers and prices, rent GPU containers, VMs, and bare metal on demand or as spot, and manage instances, with permissions, retries, and errors."
+description: "GPU Cloud API v3: the model directory and app recipes, GPU offers and prices, renting GPU containers, VMs, and bare metal on demand or as spot, and managing instances, with permissions, retries, and errors."
 ---
 
 # GPU Cloud API
@@ -18,12 +18,12 @@ Send an API key in the `X-API-KEY` header, or an access token in `Authorization:
 
 | To | Scope |
 |---|---|
-| List images, read offers, get quotes, and read your instances | `gpu:read` |
+| List images, models, and recipes, read offers, get quotes, and read your instances | `gpu:read` |
 | Create, change, and delete instances, and everything that `gpu:read` allows | `gpu:write` |
 
 When you create a key in the Fluence Console, give it **View & manage** access to **GPU containers** or **GPU VMs & bare metal**. See [Settings](../settings.md). These options give `akash:write` and `spheron:write`, the scopes of the [legacy GPU API](#legacy-gpu-api). A key with either scope also works with `/v3/gpu`, for reading and for changes. A key created before your account had GPU access has no GPU scopes. Create a new key.
 
-`GET /v3/gpu/offers` and `GET /v3/gpu/offers/{id}` also work without credentials. Without credentials, the list shows only offers that you can rent now. The OpenAPI document needs no credentials either. Every other endpoint returns `401` with `unauthenticated` without credentials.
+`GET /v3/gpu/offers` and `GET /v3/gpu/offers/{id}` also work without credentials. Without credentials, the list shows only offers that you can rent now. `GET /v3/gpu/models` and `GET /v3/gpu/recipes` are public and read-only: they answer without credentials too. The OpenAPI document needs no credentials either. Every other endpoint returns `401` with `unauthenticated` without credentials.
 
 ## Endpoints
 
@@ -60,6 +60,13 @@ When you create a key in the Fluence Console, give it **View & manage** access t
 | `GET` | `/v3/gpu/default-images` | Lists predefined container images with their ports, environment variables, and SSH user |
 | `GET` | `/v3/gpu/openapi.json` | Returns the OpenAPI document of `/v3/gpu` |
 
+### Models and recipes
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/v3/gpu/models` | Lists the curated GPU models: the precisions each runs, its VRAM, whether it needs NVLink, and a ready `offerQuery` |
+| `GET` | `/v3/gpu/recipes` | Lists the portable app recipes, such as `vllm` and `comfyui`, that you can run on a matching offer |
+
 The OpenAPI document also has volume endpoints. Volumes are not available yet. See [Volumes](#volumes).
 
 ## Find an offer
@@ -86,6 +93,8 @@ Choose the call that matches what you know:
 | `hostTier` | `dedicated`, `shared`, or `unknown` |
 | `cpuArchitecture` | `x86_64`, `arm64`, or `unknown` |
 | `maxPricePerHour` | The highest price per instance-hour in USD, as a decimal string, for example `0.50` |
+| `maxHourlyRate` | For spot offers, the highest hourly rate in USD that you accept, as a decimal string. Use it with `rentalType=spot`. |
+| NVLink | Only offers whose GPUs are connected with NVLink, that is offers with `topology.nvlink` set to `true` |
 | `available` | `false` also lists offers without capacity left. Without credentials, only offers on sale are listed. |
 | `q` | Text in the GPU vendor or GPU model, a country code, a country name in English, or a region label |
 
@@ -105,7 +114,7 @@ Besides the hardware and the price, an offer has these fields:
 - `hostTier`: `dedicated`, `shared`, or `unknown`.
 - `region`: where the machine runs. `region.country` is a two-letter ISO code, or `null` if the country is not known. `region.label` identifies the place. It is the country code and a number, for example `US-5`, or `LOC-4` when the country is not known. Pass it in the `regionLabel` filter, or in `requirements.region.label`.
 - `provider`, `dataCenter`, and `origin`: `provider` is `fluence` for every offer, `dataCenter` is `null`, and `origin` repeats the region.
-- `topology`: GPU links, such as NVLink.
+- `topology`: the GPU links of the machine. `nvlink` is `true` when its GPUs are connected with NVLink. `interconnect` names the fabric between the machines of a cluster, and `nodes` is the number of machines that one instance rents.
 - `provisioning`: how long the instance usually takes to be ready, in `typicalSeconds`, `upperSeconds`, or both. It can be `null`.
 - `availability`: `status` is `available`, `limited`, `sold_out`, or `unknown`. `lastOutOfStockAt` is the last time the provider refused this offer for lack of capacity. Such an offer stays on sale, and the next launch can succeed.
 - `capabilities`: what an instance of the offer supports. `logs`, `events`, `update`, and `ports` say whether you can read logs and events, change the container, or replace inbound ports on a running VM or bare metal server. `reboot` is `hard`, `soft`, `container`, or `null`. `portProtocols`, `portRequired`, `environment`, and `privateRegistry` limit container settings. `machinePorts` (`requested`, `all`, or `not_configurable`), `startupScript` (with `startupScriptMaxBytes`), and `disk` (`minGib`, `maxGib`, `stepGib`) describe VM, bare metal, and disk options. See [Create the instance](#create-the-instance).
@@ -136,6 +145,37 @@ Every offer has a `price`. Here is the price of an 8 × RTX 4090 VM offer from `
 - `minimumCharge` is the least you pay for an instance that starts running. It covers `minimumPeriodSeconds` of running time.
 
 Amounts are decimal strings. See [Billing model](../gpu_cloud/overview.md#billing-model).
+
+## Choose a model or a recipe
+
+Two read-only endpoints help you decide what to run before you search for an offer. Both answer without credentials.
+
+### Models
+
+`GET /v3/gpu/models` returns the curated directory of GPU models. Each entry has:
+
+- The model, as offers name it in `gpu.model`.
+- The precisions that the model runs.
+- The VRAM of one card.
+- Whether the model needs NVLink between its GPUs.
+- `offerQuery`: the query parameters that list the offers that fit the model. Send them to `GET /v3/gpu/offers` unchanged, or add filters to them, to see where the model is on sale and at what price.
+
+Check a model entry for the precision and the memory that your workload needs. Then use its `offerQuery` to get to [Find an offer](#find-an-offer).
+
+### Recipes
+
+`GET /v3/gpu/recipes` returns the portable app recipes. A recipe is a known app with the settings to run it on GPU Cloud, so you do not assemble an image and its options by hand. A recipe is portable: it runs on every offer that meets the hardware needs of the app. The recipes are:
+
+| Recipe | App |
+|---|---|
+| `vllm` | vLLM, an inference server for large language models |
+| `sglang` | SGLang, an inference server for large language models |
+| `open-webui-ollama` | Open WebUI with Ollama, a chat interface for models that run on the instance |
+| `jupyter-pytorch` | Jupyter with PyTorch |
+| `comfyui` | ComfyUI, a node-based interface for image generation workflows |
+| `ai-toolkit` | AI Toolkit, for training and fine-tuning models |
+
+Pick the offer that meets the needs of the recipe, then create the instance with the settings of the recipe. See [Create the instance](#create-the-instance).
 
 ## Rent an instance
 

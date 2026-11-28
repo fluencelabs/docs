@@ -143,3 +143,7 @@ Yes. You pay for the machine while it runs, also when the agent waits for a mess
 ### Does Fluence charge for the model?
 
 The machine price does not include model use. Your AI provider bills it under your key or your subscription.
+
+### Can a subagent use a model of my ChatGPT subscription?
+
+No. The model of a subagent must be one that the AI profile of the preset offers through an API key or a custom provider. A model of a subscription is refused for a subagent, and the preset is not saved. The agent itself can use a subscription model. See [Delegate work to subagents](./presets.md#delegate-work-to-subagents).

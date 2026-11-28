@@ -124,5 +124,5 @@ GPU v3 error bodies also have `code`, plus `error` and `details`. The legacy GPU
 
 - [CPU Cloud API](./cpu_cloud.md): create a virtual machine, connect to it, and delete it.
 - [SSH keys](./ssh_keys.md): add and remove the SSH keys that VMs use.
-- [GPU Cloud API](./gpu_cloud.md): rent GPU containers, virtual machines, and bare metal.
+- [GPU Cloud API](./gpu_cloud.md): browse GPU models and app recipes, rent GPU containers, virtual machines, and bare metal.
 - [Pay with x402 or MPP](./x402.md): fund an account over HTTP with USDC on Base (x402) or USDC.e on Tempo (MPP) and sign in with a wallet, for AI agents and scripts.

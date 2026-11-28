@@ -114,3 +114,4 @@ The Cloud Agents API (`/v3/agents/...`, [OpenAPI document](https://api.fluence.d
 - Labels: attach up to 16 key/value pairs in `labels` at launch and filter agents with `GET /v3/agents/agents?label=` or `agents_list`.
 - Launch preflight check: call `POST /v3/agents/agents/check` with a launch body to inspect `findings` that would block a launch without creating a machine.
 - Full transcript: call `GET /v3/agents/agents/{agent_id}/transcript` to download the plain-text transcript snapshot of an agent.
+- Subagents: define helpers with their own model in the `subagents` field of a preset, on `POST /v3/agents/presets` and `PATCH /v3/agents/presets/{id}`, so that an agent can hand subtasks to them. See [Delegate work to subagents](./presets.md#delegate-work-to-subagents).

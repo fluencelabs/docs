@@ -1,5 +1,5 @@
 ---
-description: Create and edit cloud agent presets in the Fluence Console. A preset holds the default model, the machine size, cluster and idle time, the extensions, and launch defaults.
+description: Create and edit cloud agent presets in the Fluence Console. A preset holds the default model, the machine size, cluster and idle time, the extensions, launch defaults, and subagents.
 ---
 
 # Create and edit presets
@@ -97,3 +97,37 @@ Keep these in mind:
 - The MCP servers and plugins of a preset take their secrets from the environment of the preset. A secret of the same name in another environment is a different secret.
 - Saving the secrets of an environment makes a new version. Running agents keep the version they started with. New agents get the latest.
 - Deleting an environment destroys its secrets. A profile cannot be deleted while it is the default or holds a subscription.
+
+## Delegate work to subagents
+
+A preset can define subagents: named helpers that the agent calls for subtasks. Each subagent has its own model and its own instructions, so the agent can hand a subtask to a model that fits it better or costs less. A subagent runs on the machine of its agent, so it adds no machine cost. Its model use is billed by your AI provider, like the model of the agent.
+
+You define subagents through the Cloud Agents API, in the `subagents` field of a preset. Set it when you create a preset with `POST /v3/agents/presets`, or change it with `PATCH /v3/agents/presets/{id}`. `subagents` is an object with one entry per subagent, named by its role. The role is the name that the agent uses to call the subagent.
+
+| Field | Required | What it holds |
+|---|---|---|
+| `model` | Yes | The model of the subagent, in the form `provider/model`. See [How models are named](./ai_providers.md#how-models-are-named). |
+| `description` | No | A short text that says what the subagent does |
+| `prompt` | No | The instructions that the subagent follows |
+
+### Validation against the AI profile
+
+When you save a preset, the API checks each subagent against the AI profile of the preset. A subagent that fails the check refuses the whole preset, and the API returns the reason. The preset stays as it was.
+
+- `model` must be a model that the AI profile offers, exactly as the default model must. See [Use separate secrets or AI providers for a preset](#use-separate-secrets-or-ai-providers-for-a-preset).
+- A model that the profile reaches through an API key or a custom provider is accepted.
+- A model that the profile reaches through a ChatGPT subscription is refused for a subagent. The agent itself can use such a model. A subagent cannot.
+
+### Change or remove subagents
+
+`PATCH /v3/agents/presets/{id}` treats `subagents` like the other fields of a preset:
+
+- Leave `subagents` out of the body to keep the subagents as they are.
+- Send `subagents` with a new object to replace every subagent of the preset. An entry that you leave out is gone.
+- Send `"subagents": null` to remove every subagent.
+
+Agents already launched from the preset keep the subagents they started with.
+
+### Prompts are left out of the list
+
+The list of presets, `GET /v3/agents/presets`, leaves out the `prompt` of every subagent. A list answer holds the role, the model, and the description of each subagent, but not its instructions. Keep this in mind when you log or share a list answer.
