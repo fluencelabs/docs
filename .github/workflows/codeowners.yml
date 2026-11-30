@@ -13,7 +13,7 @@ concurrency:
 jobs:
   validate:
     name: Validate CODEOWNERS
-    runs-on: ubuntu-latest
+    runs-on: fluence-2-eco
     steps:
       - name: Checkout
         uses: actions/checkout@v4
