@@ -77,7 +77,7 @@ Each key has a set of permissions, called scopes, and an expiration date. The AP
 
 ## Requests
 
-- Send JSON with `Content-Type: application/json`. Field names in v3 are camelCase.
+- Send JSON with `Content-Type: application/json`. Field names in v3 are camelCase. Cloud Agents v3 (`/v3/agents`) uses `snake_case` field names. See [Cloud Agents API](./cloud_agents.md).
 - v3 rejects unknown fields in the request body and unknown query parameters.
 - Names of VMs, disks, VPCs, subnets, security groups, public IP addresses, SSH keys, and API keys are 1 to 25 characters: lowercase letters, digits, and hyphens. A name starts and ends with a letter or a digit.
 - Array query parameters use indexes: `ids[0]=<id>&ids[1]=<id>`.
@@ -86,6 +86,8 @@ Each key has a set of permissions, called scopes, and an expiration date. The AP
 ### Pagination
 
 v3 lists return `items` and `pagination`. Use `page` (default 1) and `perPage` (default 50, from 1 to 200). Some short lists, such as API keys, clusters, and prices, return all items without pagination.
+
+Cloud Agents v3 (`/v3/agents`) lists return bare JSON arrays with `limit` and `offset` parameters and an `X-Total-Count` header. See [Cloud Agents API](./cloud_agents.md).
 
 ## Retries
 

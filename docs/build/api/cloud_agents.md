@@ -95,7 +95,7 @@ curl -X POST https://api.fluence.dev/v3/agents/presets \
     },
     "subagents": {
       "reviewer": {
-        "model": "zai/glm-5.4",
+        "model": "openai/gpt-5-mini",
         "description": "Reviews diffs for edge cases and missing tests.",
         "prompt": "Focus on correctness, error handling, and test coverage."
       }
