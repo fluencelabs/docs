@@ -13,7 +13,7 @@ With cloud agents you get:
 - A managed agent. You do not rent or configure a server. You launch an agent, and you pay for its machine only while it runs.
 - An isolated machine. Each agent has its own virtual machine, with no SSH access and no static public IP address.
 - A reproducible setup. You set up AI providers, secrets, MCP servers, plugins, and skills once. Every new agent starts with the same setup, so you do not configure each machine by hand.
-- Control from the console, MCP, or the API. You launch agents, send them messages, and stop them in the Fluence Console, through [Fluence MCP](../../build_with_ai/mcp.md), or through the API.
+- Control from the console, MCP, or the API. You launch agents, send them messages, and stop them in the Fluence Console, through [Fluence MCP](../../build_with_ai/mcp.md), or through the [Cloud Agents API](../api/cloud_agents.md).
 
 To launch your first agent in the Fluence Console, see [Launch your first cloud agent](./get_started.md).
 
@@ -28,6 +28,8 @@ Each launch creates one agent on one machine:
 5. The agent runs until you stop it, or until it stays idle for the selected idle time. Then its machine is released.
 
 An agent that stopped or failed stays in your list with its conversation, but takes no more messages.
+
+A preset can also define subagents: named helpers with their own model and instructions, which the agent calls for subtasks. A subagent runs on the machine of its agent. See [Delegate work to subagents](./presets.md#delegate-work-to-subagents).
 
 The agent runs [OpenCode](https://opencode.ai). The models it can use come from the AI providers that you connect.
 
