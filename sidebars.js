@@ -60,6 +60,7 @@ const sidebars = {
         "build/api/ssh_keys",
         "build/api/cpu_cloud",
         "build/api/gpu_cloud",
+        "build/api/cloud_agents",
       ],
     },
   ],

@@ -102,21 +102,29 @@ Keep these in mind:
 
 A preset can define subagents: named helpers that the agent calls for subtasks. Each subagent has its own model and its own instructions, so the agent can hand a subtask to a model that fits it better or costs less. A subagent runs on the machine of its agent, so it adds no machine cost. Its model use is billed by your AI provider, like the model of the agent.
 
-You define subagents through the Cloud Agents API, in the `subagents` field of a preset. Set it when you create a preset with `POST /v3/agents/presets`, or change it with `PATCH /v3/agents/presets/{id}`. `subagents` is an object with one entry per subagent, named by its role. The role is the name that the agent uses to call the subagent.
+You define subagents through the [Cloud Agents API](../api/cloud_agents.md#presets-and-subagents), in the `subagents` field of a preset. Set it when you create a preset with `POST /v3/agents/presets`, or change it with `PATCH /v3/agents/presets/{id}`. `subagents` is an object with one entry per subagent, named by its role. The role is the name that the agent uses to call the subagent.
 
 | Field | Required | What it holds |
 |---|---|---|
-| `model` | Yes | The model of the subagent, in the form `provider/model`. See [How models are named](./ai_providers.md#how-models-are-named). |
-| `description` | No | A short text that says what the subagent does |
-| `prompt` | No | The instructions that the subagent follows |
+| `model` | Yes | The model of the subagent, in the form `provider/model` (non-blank). See [How models are named](./ai_providers.md#how-models-are-named). |
+| `description` | No | A short text that says what the subagent does: up to 512 characters, non-blank when present |
+| `prompt` | No | The system instructions that the subagent follows: up to 16 KiB (16,384 bytes of UTF-8), non-blank when present |
+
+Rules and limits for `subagents`:
+
+- One preset can have up to 16 subagents.
+- Each role name must match `^[a-z0-9][a-z0-9_-]{0,63}$` (1 to 64 lowercase ASCII letters, digits, underscores, or hyphens, starting with a letter or digit).
+- Five role names are reserved for the coding agent itself and refused with `422`: `build`, `plan`, `general`, `explore`, and `default`.
 
 ### Validation against the AI profile
 
-When you save a preset, the API checks each subagent against the AI profile of the preset. A subagent that fails the check refuses the whole preset, and the API returns the reason. The preset stays as it was.
+When you save a preset, the API checks each subagent against the AI profile of the preset. A subagent that fails the check refuses the whole preset, and the preset stays as it was.
 
-- `model` must be a model that the AI profile offers, exactly as the default model must. See [Use separate secrets or AI providers for a preset](#use-separate-secrets-or-ai-providers-for-a-preset).
+- `model` must be a model that the AI profile offers, exactly as the default model must. Otherwise the API returns `422` with `model_not_available` naming `subagents.<role>`. See [Use separate secrets or AI providers for a preset](#use-separate-secrets-or-ai-providers-for-a-preset).
 - A model that the profile reaches through an API key or a custom provider is accepted.
-- A model that the profile reaches through a ChatGPT subscription is refused for a subagent. The agent itself can use such a model. A subagent cannot.
+- A model that the profile reaches through a subscription (such as a ChatGPT or Claude subscription) is refused with `422` for a subagent. The agent itself can use such a model. A subagent cannot.
+
+The API checks each subagent's model again when you launch an agent from the preset (`POST /v3/agents/agents`). If a subagent's model is no longer available under the preset's AI profile, the launch fails with `409`.
 
 ### Change or remove subagents
 
@@ -128,6 +136,8 @@ When you save a preset, the API checks each subagent against the AI profile of t
 
 Agents already launched from the preset keep the subagents they started with.
 
-### Prompts are left out of the list
+### Reading subagents on presets and agents
 
-The list of presets, `GET /v3/agents/presets`, leaves out the `prompt` of every subagent. A list answer holds the role, the model, and the description of each subagent, but not its instructions. Keep this in mind when you log or share a list answer.
+Both `GET /v3/agents/presets` and `GET /v3/agents/presets/{id}` return the full `subagents` map of each preset, including `model`, `description`, and `prompt`. When a preset has no subagents, the `subagents` field is omitted.
+
+On launched agents, the list endpoint `GET /v3/agents/agents` includes only `model` for each role under `launch.subagents` and omits `description` and `prompt` (just as it omits `launch.prompt` and `launch.preamble`). To read a launched agent's subagent `description` and `prompt`, call `GET /v3/agents/agents/{agent_id}`.

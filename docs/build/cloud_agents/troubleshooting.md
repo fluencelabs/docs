@@ -21,6 +21,7 @@ This page lists the limits of cloud agents and the messages that the Fluence Con
 | Secret name | 64 lowercase letters, digits, and underscores |
 | Custom provider name | 48 lowercase letters, digits, and hyphens |
 | Plugins in one preset | 100 |
+| Subagents in one preset | 16. Role name: 1 to 64 lowercase ASCII letters, digits, underscores, or hyphens (`build`, `plan`, `general`, `explore`, and `default` are reserved). Description: 512 characters. Prompt: 16 KiB. |
 
 For the limits of plugin variables, see [Plugin order and limits](./extensions.md#plugin-order-and-limits).
 
@@ -146,4 +147,4 @@ The machine price does not include model use. Your AI provider bills it under yo
 
 ### Can a subagent use a model of my ChatGPT subscription?
 
-No. The model of a subagent must be one that the AI profile of the preset offers through an API key or a custom provider. A model of a subscription is refused for a subagent, and the preset is not saved. The agent itself can use a subscription model. See [Delegate work to subagents](./presets.md#delegate-work-to-subagents).
+No. The model of a subagent must be one that the AI profile of the preset offers through an API key or a custom provider. A model that runs on a subscription (such as a ChatGPT or Claude subscription) is refused with `422` for a subagent, and the preset is not saved. The agent itself can use a subscription model. See [Delegate work to subagents](./presets.md#delegate-work-to-subagents).

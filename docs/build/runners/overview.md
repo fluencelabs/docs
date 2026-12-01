@@ -49,7 +49,7 @@ Runners come with a build cache for each repository. It keeps build output and d
 
 ## API keys
 
-Runners authenticate with a Fluence API key of your account that has the Runners permissions. Create the key under **Settings** > **API keys** with only these permissions, so that a leaked key cannot change your other resources. See [API keys](../settings.md#api-keys).
+Runners authenticate with a Fluence API key of your account that has the Runners permissions (`runners:read` and `runners:write`). Create the key under **Settings** > **API keys** with only these permissions, so that a leaked key cannot change your other resources. See [API keys](../settings.md#api-keys) and [Permissions](../api/overview.md#permissions).
 
 ## Job history
 

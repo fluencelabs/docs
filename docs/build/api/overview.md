@@ -17,7 +17,7 @@ The Fluence API lets you do from code what you do in the Fluence Console. You ca
 |---|---|---|
 | Public v3 | `/v3/...` | New integrations: CPU virtual machines, disks, networks, public IP addresses, SSH keys, prices, account, API keys, top-ups, and promo codes |
 | GPU v3 | `/v3/gpu/...` | New integrations: GPU offers, GPU containers, GPU virtual machines, and bare metal. See [GPU Cloud API](./gpu_cloud.md). |
-| Cloud Agents v3 | `/v3/agents/...` | New integrations: launch and message cloud agents, presets, environments, and AI profiles. See [Cloud agents concepts](../cloud_agents/overview.md). |
+| Cloud Agents v3 | `/v3/agents/...` | New integrations: launch and message cloud agents, presets, subagents, environments, and AI profiles. See [Cloud Agents API](./cloud_agents.md). |
 | Public v1 and v2 | `/v1/...`, `/v2/...` | Existing integrations. These paths still work. |
 | Legacy GPU (deprecated) | `/gpu/...` | Existing GPU integrations. These paths still work. Move them to GPU v3. See [Legacy GPU API](./gpu_cloud.md#legacy-gpu-api). |
 
@@ -66,11 +66,12 @@ Each key has a set of permissions, called scopes, and an expiration date. The AP
 | Top-ups and payments | `billing:get_history`, `billing:get_spending_history` | `billing:top_up` |
 | GPU instances and offers (`/v3/gpu`) | `gpu:read` | `gpu:write` |
 | Cloud agents (`/v3/agents`) | `agents:read` | `agents:run`, `agents:write` |
+| Runners | `runners:read` | `runners:write` |
 | Legacy GPU containers (`/gpu`) | | `akash:write` |
 | Legacy GPU virtual machines and bare metal (`/gpu`) | | `spheron:write` |
 
 - A key can only get scopes that your account has. A key created before your account had GPU access does not get the GPU scopes later. To use the GPU API, create a new key.
-- A `write` scope does not include the matching `read` scope. To create and then read a VM, a key needs both `vms:write` and `vms:read`. The exception is `gpu:write`, which also allows reading `/v3/gpu`.
+- A `write` scope does not include the matching `read` scope. To create and then read a VM, a key needs both `vms:write` and `vms:read`. The exceptions are `gpu:write` (includes `gpu:read`), `agents:write` (includes `agents:run` and `agents:read`), `agents:run` (includes `agents:read`), and `runners:write` (includes `runners:read`).
 - A key with `akash:write` or `spheron:write` also works with `/v3/gpu`. The legacy GPU API does not accept read-only scopes: to list or read instances there, a key needs `akash:write` or `spheron:write`.
 - In the Fluence Console, the **Read only** preset does not include `clusters:read`, `vm:list`, or `prices:read`. A key with only this preset cannot read the catalog or prices.
 
@@ -118,11 +119,12 @@ The API returns `2xx` on success and a JSON error body on failure:
 
 Every v3 error body has a `code` field, such as `forbidden`, `vm_not_draft`, or `insufficient_balance`. Write your error handling against `code`. Other fields of the error body differ between operations. The API reference lists them for each operation.
 
-GPU v3 error bodies also have `code`, plus `error` and `details`. The legacy GPU API returns `detail`. See [GPU Cloud API errors](./gpu_cloud.md#errors).
+GPU v3 error bodies also have `code`, plus `error` and `details`. The legacy GPU API returns `detail`. See [GPU Cloud API errors](./gpu_cloud.md#errors). Cloud Agents v3 error bodies return `{"error": "..."}`. See [Cloud Agents API errors](./cloud_agents.md#errors).
 
 ## Pages in this section
 
 - [CPU Cloud API](./cpu_cloud.md): create a virtual machine, connect to it, and delete it.
 - [SSH keys](./ssh_keys.md): add and remove the SSH keys that VMs use.
-- [GPU Cloud API](./gpu_cloud.md): browse GPU models and app recipes, rent GPU containers, virtual machines, and bare metal.
+- [GPU Cloud API](./gpu_cloud.md): browse open AI models and app recipes, rent GPU containers, virtual machines, and bare metal.
+- [Cloud Agents API](./cloud_agents.md): check setup, manage presets and subagents, launch and message cloud agents, and stream turn events.
 - [Pay with x402 or MPP](./x402.md): fund an account over HTTP with USDC on Base (x402) or USDC.e on Tempo (MPP) and sign in with a wallet, for AI agents and scripts.

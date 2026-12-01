@@ -23,7 +23,7 @@ Send an API key in the `X-API-KEY` header, or an access token in `Authorization:
 
 When you create a key in the Fluence Console, give it **View & manage** access to **GPU containers** or **GPU VMs & bare metal**. See [Settings](../settings.md). These options give `akash:write` and `spheron:write`, the scopes of the [legacy GPU API](#legacy-gpu-api). A key with either scope also works with `/v3/gpu`, for reading and for changes. A key created before your account had GPU access has no GPU scopes. Create a new key.
 
-`GET /v3/gpu/offers` and `GET /v3/gpu/offers/{id}` also work without credentials. Without credentials, the list shows only offers that you can rent now. `GET /v3/gpu/models` and `GET /v3/gpu/recipes` are public and read-only: they answer without credentials too. The OpenAPI document needs no credentials either. Every other endpoint returns `401` with `unauthenticated` without credentials.
+`GET /v3/gpu/offers` and `GET /v3/gpu/offers/{id}` also work without credentials. Without credentials, the list shows only offers that you can rent now. `GET /v3/gpu/models`, `GET /v3/gpu/models/{slug}`, `GET /v3/gpu/recipes`, and `GET /v3/gpu/recipes/{slug}` are public and read-only: they answer without credentials too, with a 5-second cache. The OpenAPI document needs no credentials either. Every other endpoint returns `401` with `unauthenticated` without credentials.
 
 ## Endpoints
 
@@ -64,8 +64,10 @@ When you create a key in the Fluence Console, give it **View & manage** access t
 
 | Method | Path | What it does |
 |---|---|---|
-| `GET` | `/v3/gpu/models` | Lists the curated GPU models: the precisions each runs, its VRAM, whether it needs NVLink, and a ready `offerQuery` |
-| `GET` | `/v3/gpu/recipes` | Lists the portable app recipes, such as `vllm` and `comfyui`, that you can run on a matching offer |
+| `GET` | `/v3/gpu/models` | Lists curated open AI models with VRAM sizing by precision, NVLink recommendations, recommended recipes, and ready `offerQuery` parameters |
+| `GET` | `/v3/gpu/models/{slug}` | Returns one curated open AI model by slug |
+| `GET` | `/v3/gpu/recipes` | Lists portable app recipes, such as `vllm` and `comfyui`, with startup script templates, ports, parameters, and optional container images |
+| `GET` | `/v3/gpu/recipes/{slug}` | Returns one app recipe by slug |
 
 The OpenAPI document also has volume endpoints. Volumes are not available yet. See [Volumes](#volumes).
 
@@ -92,9 +94,8 @@ Choose the call that matches what you know:
 | `country`, `regionLabel` | Location. `country` is a two-letter ISO code. `regionLabel` is a region label exactly as offers show it in `region.label`. |
 | `hostTier` | `dedicated`, `shared`, or `unknown` |
 | `cpuArchitecture` | `x86_64`, `arm64`, or `unknown` |
-| `maxPricePerHour` | The highest price per instance-hour in USD, as a decimal string, for example `0.50` |
-| `maxHourlyRate` | For spot offers, the highest hourly rate in USD that you accept, as a decimal string. Use it with `rentalType=spot`. |
-| NVLink | Only offers whose GPUs are connected with NVLink, that is offers with `topology.nvlink` set to `true` |
+| `maxPricePerHour` | The highest price per instance-hour in USD, as a decimal string, for example `0.50`. Works for both `on_demand` and `spot` offers. |
+| `nvlink` | `true` lists only NVLink-connected multi-GPU offers (`topology.nvlink` is `true`). `false` lists only non-NVLink offers. |
 | `available` | `false` also lists offers without capacity left. Without credentials, only offers on sale are listed. |
 | `q` | Text in the GPU vendor or GPU model, a country code, a country name in English, or a region label |
 
@@ -148,34 +149,130 @@ Amounts are decimal strings. See [Billing model](../gpu_cloud/overview.md#billin
 
 ## Choose a model or a recipe
 
-Two read-only endpoints help you decide what to run before you search for an offer. Both answer without credentials.
+Two read-only endpoint pairs help you size hardware and pick an app setup before you search for an offer. All four answer without credentials.
 
 ### Models
 
-`GET /v3/gpu/models` returns the curated directory of GPU models. Each entry has:
+`GET /v3/gpu/models` returns the curated directory of open AI models (categories: `llm`, `image`, `video`, and `audio`). Filter the list with `category`, `q` (search across `slug`, `name`, `family`, `repo`, `summary`, and `tags`), or `maxVramGib` (models with at least one variant whose `totalVramGib` is at most this value). To fetch one entry, call `GET /v3/gpu/models/{slug}`. An unknown slug returns `404` with `not_found`.
 
-- The model, as offers name it in `gpu.model`.
-- The precisions that the model runs.
-- The VRAM of one card.
-- Whether the model needs NVLink between its GPUs.
-- `offerQuery`: the query parameters that list the offers that fit the model. Send them to `GET /v3/gpu/offers` unchanged, or add filters to them, to see where the model is on sale and at what price.
+Each model entry (`ModelView`) contains:
 
-Check a model entry for the precision and the memory that your workload needs. Then use its `offerQuery` to get to [Find an offer](#find-an-offer).
+- `slug`, `name`, `family`, `repo` (the upstream Hugging Face `org/model` repository ID), `category`, `parametersB`, `license`, `summary`, and `tags`.
+- `gated`: `true` when downloading weights requires accepting upstream terms and passing `HF_TOKEN`.
+- `recommendedRecipes`: recipe slugs from `GET /v3/gpu/recipes` suited to deploy the model.
+- `variants`: sizing variants (`ModelVariantView`), sorted from smallest VRAM footprint upward. Each variant has `precision` (`bf16`, `fp16`, `fp8`, or `int4`), `totalVramGib`, `minGpuVramGib`, `recommendedGpuCount`, `nvlinkRecommended`, `minStorageGib`, and `offerQuery`.
+- `offerQuery` (`ModelOfferQueryView`): ready query parameters for `GET /v3/gpu/offers`: `minGpuVramGib`, `gpuCount`, `minStorageGib`, and `nvlink` (when NVLink is recommended, as on multi-GPU variants such as `llama-3.3-70b-instruct` in `bf16`).
+
+Here is a real response from `GET /v3/gpu/models/qwen2.5-7b-instruct`:
+
+```json
+{
+  "slug": "qwen2.5-7b-instruct",
+  "name": "Qwen 2.5 7B Instruct",
+  "family": "Qwen",
+  "repo": "Qwen/Qwen2.5-7B-Instruct",
+  "category": "llm",
+  "parametersB": 7.6,
+  "license": "Apache-2.0",
+  "gated": false,
+  "summary": "Fast multilingual instruction-following LLM that fits comfortably on a single 24 GiB GPU.",
+  "tags": ["chat", "multilingual", "tool-calling", "openai-compatible"],
+  "recommendedRecipes": ["vllm", "sglang", "open-webui-ollama"],
+  "variants": [
+    {
+      "precision": "int4",
+      "totalVramGib": 8,
+      "minGpuVramGib": 16,
+      "recommendedGpuCount": 1,
+      "nvlinkRecommended": false,
+      "minStorageGib": 40,
+      "offerQuery": {
+        "minGpuVramGib": 16,
+        "gpuCount": 1,
+        "minStorageGib": 40
+      }
+    },
+    {
+      "precision": "bf16",
+      "totalVramGib": 20,
+      "minGpuVramGib": 24,
+      "recommendedGpuCount": 1,
+      "nvlinkRecommended": false,
+      "minStorageGib": 50,
+      "offerQuery": {
+        "minGpuVramGib": 24,
+        "gpuCount": 1,
+        "minStorageGib": 50
+      }
+    }
+  ]
+}
+```
+
+Pass the chosen variant's `offerQuery` fields to `GET /v3/gpu/offers` (and add filters such as `workload` or `rentalType`) to see matching offers and prices. See [Find an offer](#find-an-offer).
+
+```sh
+curl "https://api.fluence.dev/v3/gpu/offers?minGpuVramGib=24&gpuCount=1&minStorageGib=50&workload=vm"
+```
 
 ### Recipes
 
-`GET /v3/gpu/recipes` returns the portable app recipes. A recipe is a known app with the settings to run it on GPU Cloud, so you do not assemble an image and its options by hand. A recipe is portable: it runs on every offer that meets the hardware needs of the app. The recipes are:
+`GET /v3/gpu/recipes` returns portable app recipes. Filter the list with `workload` (`vm` or `container`) or `q` (search across `slug`, `name`, and `summary`). To fetch one recipe, call `GET /v3/gpu/recipes/{slug}`. An unknown slug returns `404` with `not_found`.
 
-| Recipe | App |
-|---|---|
-| `vllm` | vLLM, an inference server for large language models |
-| `sglang` | SGLang, an inference server for large language models |
-| `open-webui-ollama` | Open WebUI with Ollama, a chat interface for models that run on the instance |
-| `jupyter-pytorch` | Jupyter with PyTorch |
-| `comfyui` | ComfyUI, a node-based interface for image generation workflows |
-| `ai-toolkit` | AI Toolkit, for training and fine-tuning models |
+| Slug | App | Workloads | Ports | Default container image |
+|---|---|---|---|---|
+| `vllm` | vLLM OpenAI Server | `vm`, `container` | `8000/http` | `vllm/vllm-openai:latest` |
+| `sglang` | SGLang Inference Server | `vm`, `container` | `30000/http` | `lmsysorg/sglang:latest` |
+| `open-webui-ollama` | Open WebUI + Ollama | `vm` | `3000/http` | None |
+| `jupyter-pytorch` | JupyterLab PyTorch Workspace | `vm`, `container` | `8888/http` | `pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime` |
+| `comfyui` | ComfyUI Studio | `vm` | `8188/http` | None |
+| `ai-toolkit` | AI Toolkit (LoRA Trainer) | `vm` | `8675/http` | None |
 
-Pick the offer that meets the needs of the recipe, then create the instance with the settings of the recipe. See [Create the instance](#create-the-instance).
+Each recipe (`RecipeView`) contains:
+
+- `slug`, `name`, `summary`, `workloads` (`vm` and/or `container`), `minVramGib`, and `minStorageGib`.
+- `ports` (`RecipePortView`): `port`, `protocol` (`http` or `tcp`), and `label`.
+- `parameters` (`RecipeParameterView`): `name`, `envVar`, `description`, `required`, `secret` (`true` for API keys, tokens, and passwords), and `default` (when present).
+- `defaultContainerImage`: OCI image reference when the recipe supports `container` workloads, or `null`.
+- `startupScriptTemplate`: a portable Ubuntu CUDA bash script for VM or bare-metal `startupScript`.
+
+Here is a real response from `GET /v3/gpu/recipes/jupyter-pytorch` (with `startupScriptTemplate` shortened):
+
+```json
+{
+  "slug": "jupyter-pytorch",
+  "name": "JupyterLab PyTorch Workspace",
+  "summary": "Interactive CUDA-ready JupyterLab environment with PyTorch, Transformers and Accelerate.",
+  "workloads": ["vm", "container"],
+  "minVramGib": 8,
+  "minStorageGib": 40,
+  "ports": [
+    {
+      "port": 8888,
+      "protocol": "http",
+      "label": "JupyterLab"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "jupyterToken",
+      "envVar": "JUPYTER_TOKEN",
+      "description": "Access token required to open JupyterLab (loaded via environment, never passed on CLI).",
+      "required": true,
+      "secret": true
+    }
+  ],
+  "defaultContainerImage": "pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime",
+  "startupScriptTemplate": "#!/usr/bin/env bash\nset -euo pipefail\n..."
+}
+```
+
+How to pass a recipe into `POST /v3/gpu/instances`:
+
+- For a VM (`workload: "vm"`): pick an offer that meets `minVramGib` and `minStorageGib` and has `capabilities.startupScript: true`. Export the recipe's required `parameters` by their `envVar` names at the top of `startupScriptTemplate` and pass the script in `vm.startupScript`. Open each port from `ports` in `vm.ports` with `protocol: "tcp"` (`vm.ports` accepts `tcp` or `udp`).
+- For a container (`workload: "container"`, when `defaultContainerImage` is not `null`): set `container.image` to `defaultContainerImage`, pass each entry from `ports` (`port` and `protocol`) in `container.expose`, and pass each entry from `parameters` in `container.environment` using `envVar` as `name` and setting `secret: true` when `parameter.secret` is `true`.
+
+See [Create the instance](#create-the-instance).
 
 ## Rent an instance
 
@@ -199,7 +296,7 @@ Send `POST /v3/gpu/instances` with an `Idempotency-Key` header. The body has:
   - `gpu`: `vendor`, `model`, and `count`, as offers name them.
   - `offerId` to rent one exact offer, or `maxPricePerHour` to let the API choose the cheapest matching offer at or below this price. One of them is required. With `offerId`, the other requirements must still fit the offer.
   - `rentalType`: `on_demand` or `spot`. On-demand is the default.
-  - Optional limits, such as `minVcpu`, `minMemoryGib`, `minStorageGib`, `region`, `hostTier`, and `cpuArchitecture`.
+  - Optional limits, such as `minVcpu`, `minMemoryGib`, `minStorageGib`, `region`, `hostTier`, `cpuArchitecture`, `nvlink`, and `nodes`.
 - Exactly one of `container`, `vm`, or `baremetal`, matching the workload.
 - Optional instance controls:
   - `allowPlacementFallback`: boolean (default `false`, not allowed with `requirements.offerId`). Permits one compatible replacement offer if the first placement fails with a capacity refusal before allocation.

@@ -107,11 +107,11 @@ The copy is a new agent on a new machine. It does not continue the conversation 
 
 ## API and MCP capabilities
 
-The Cloud Agents API (`/v3/agents/...`, [OpenAPI document](https://api.fluence.dev/v3/agents/openapi.json)) and [Fluence MCP](../../build_with_ai/mcp_reference.md#cloud-agents) support additional options beyond the console form:
+The [Cloud Agents API](../api/cloud_agents.md) (`/v3/agents/...`, [OpenAPI document](https://api.fluence.dev/v3/agents/openapi.json)) and [Fluence MCP](../../build_with_ai/mcp_reference.md#cloud-agents) support additional options beyond the console form:
 
 - Repo-less launches: omit `repo_url` (when the preset has none) or pass `without_repo: true` on `POST /v3/agents/agents` or `agents_create`.
 - Turn time budget: set `budget_seconds` to a number of seconds within the bounds from `GET /v3/agents/agent-defaults` (`agents_defaults`), or pass `"unlimited"` to remove the per-turn time limit.
 - Labels: attach up to 16 key/value pairs in `labels` at launch and filter agents with `GET /v3/agents/agents?label=` or `agents_list`.
 - Launch preflight check: call `POST /v3/agents/agents/check` with a launch body to inspect `findings` that would block a launch without creating a machine.
 - Full transcript: call `GET /v3/agents/agents/{agent_id}/transcript` to download the plain-text transcript snapshot of an agent.
-- Subagents: define helpers with their own model in the `subagents` field of a preset, on `POST /v3/agents/presets` and `PATCH /v3/agents/presets/{id}`, so that an agent can hand subtasks to them. See [Delegate work to subagents](./presets.md#delegate-work-to-subagents).
+- Subagents: define up to 16 helpers with their own model, description, and prompt in the `subagents` field of a preset, on `POST /v3/agents/presets` and `PATCH /v3/agents/presets/{id}`, so that an agent can hand subtasks to them. See [Delegate work to subagents](./presets.md#delegate-work-to-subagents).
