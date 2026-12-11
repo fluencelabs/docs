@@ -14,7 +14,7 @@ This page describes the Fluence MCP server at `https://api.fluence.dev/mcp`. To 
 | Transport | Streamable HTTP, stateless, JSON responses. Requests use `POST`. There are no sessions and no event stream. |
 | Protocol versions | `2025-11-25`, `2026-07-28` |
 | Capabilities | Tools only. The server has no prompts and no resources. |
-| Scope | CPU virtual machines, disks, VPCs, subnets, security groups, public IP addresses, SSH keys, catalog, prices, GPU Cloud instances and offers, and Cloud Agents |
+| Scope | CPU virtual machines, disks, VPCs, subnets, security groups, public IP addresses, SSH keys, catalog, prices, GPU Cloud instances, volumes and offers, and Cloud Agents |
 
 Each tool calls one operation of the Fluence public API v3, GPU Cloud API (`/v3/gpu`), or Cloud Agents API (`/v3/agents`) with your API key. A tool result is the same JSON that the API returns.
 
@@ -63,8 +63,8 @@ For local CPU and account tools, `tools/list` returns only the tools that your k
 | `public_ip:read` | `list_public_ips` |
 | `public_ip:write` | `create_public_ip`, `update_public_ip`, `delete_public_ip` |
 | `account:read` | `get_balances` |
-| `gpu:read` | `gpu_listGpuOffers`, `gpu_getGpuOffer`, `gpu_listGpuOfferGroups`, `gpu_getGpuOfferFacets`, `gpu_pickGpuOffers`, `gpu_listGpuDefaultImages`, `gpu_quoteGpuInstance`, `gpu_listGpuInstances`, `gpu_getGpuInstance`, `gpu_getGpuInstanceLogs`, `gpu_getGpuInstanceEvents` |
-| `gpu:write` | `gpu_createGpuInstance`, `gpu_updateGpuInstance`, `gpu_deleteGpuInstance` (also grants `gpu:read` tools) |
+| `gpu:read` | `gpu_listGpuOffers`, `gpu_getGpuOffer`, `gpu_listGpuOfferGroups`, `gpu_getGpuOfferFacets`, `gpu_pickGpuOffers`, `gpu_listGpuDefaultImages`, `gpu_quoteGpuInstance`, `gpu_listGpuInstances`, `gpu_getGpuInstance`, `gpu_getGpuInstanceLogs`, `gpu_getGpuInstanceEvents`, `gpu_listGpuVolumeOffers`, `gpu_quoteGpuVolume`, `gpu_listGpuVolumes`, `gpu_getGpuVolume` |
+| `gpu:write` | `gpu_createGpuInstance`, `gpu_updateGpuInstance`, `gpu_deleteGpuInstance`, `gpu_createGpuVolume`, `gpu_renameGpuVolume`, `gpu_attachGpuVolume`, `gpu_detachGpuVolume` (also grants `gpu:read` tools) |
 | `agents:read` | `agents_defaults`, `agents_models`, `agents_vm_sizes`, `agents_list_environments`, `agents_get_environment`, `agents_list`, `agents_get`, `agents_context`, `agents_log`, `agents_messages`, `agents_message`, `agents_events`, `agents_list_presets`, `agents_get_preset` |
 | `agents:run` | `agents_create`, `agents_send`, `agents_interrupt`, `agents_stop` |
 | `agents:write` | `agents_create_preset`, `agents_replace_preset`, `agents_delete_preset` |
@@ -119,7 +119,7 @@ Upstream calls (`gpu_*` and `agents_*`) can also return upstream refusal codes a
 
 ## Retries
 
-Twelve tools take a required `requestKey` argument: `create_vm`, `create_storage`, `create_vm_data_disk`, `create_vm_boot_disk`, `create_public_ip`, `create_vpc`, `create_subnet`, `create_security_group`, `terminate_vm`, `gpu_createGpuInstance`, `agents_create`, and `agents_send`. The key is 1 to 128 characters: letters, digits, `.`, `_`, `:`, and `-`. If the outcome of a call is unknown, call the tool again with the same `requestKey` and the same arguments. The server returns the result of the first call and does not create a duplicate resource or message. The same key works across MCP and the API.
+These tools take a required `requestKey` argument: `create_vm`, `create_storage`, `create_vm_data_disk`, `create_vm_boot_disk`, `create_public_ip`, `create_vpc`, `create_subnet`, `create_security_group`, `terminate_vm`, `gpu_createGpuInstance`, `gpu_createGpuVolume`, `agents_create`, and `agents_send`. The key is 1 to 128 characters: letters, digits, `.`, `_`, `:`, and `-`. If the outcome of a call is unknown, call the tool again with the same `requestKey` and the same arguments. The server returns the result of the first call and does not create a duplicate resource or message. The same key works across MCP and the API.
 
 For `gpu_createGpuInstance`, a refused creation (such as `insufficient_balance` or `no_offer_matches`) stays refused for that `requestKey`. Fix the cause and retry with a new `requestKey`.
 
@@ -237,9 +237,9 @@ Rules that agents often get wrong:
 
 ### GPU Cloud
 
-GPU Cloud tools need `gpu:read` for discovery, quotes, and reads, and `gpu:write` to create, update, or delete instances (`gpu:write` also allows `gpu:read` calls). Quote an instance with `gpu_quoteGpuInstance` before calling `gpu_createGpuInstance`, and keep the same `requirements` and workload between the two calls. For full field rules, see the [GPU Cloud API](../build/api/gpu_cloud.md).
+GPU Cloud tools need `gpu:read` for discovery, quotes, and reads, and `gpu:write` to change instances and volumes (`gpu:write` also allows `gpu:read` calls). Quote an instance with `gpu_quoteGpuInstance` before calling `gpu_createGpuInstance`, and keep the same `requirements` and workload between the two calls. For full field rules, see the [GPU Cloud API](../build/api/gpu_cloud.md).
 
-To find a GPU offer for a persistent volume, the GPU Cloud API supports `takesVolumes`, `volumeOfferId`, and `volumeId` on `GET /v3/gpu/offers`. The API accepts ready volumes in `requirements.volumes` at instance creation. Some volume offers also support live attachment and detachment. See [Volumes](../build/api/gpu_cloud.md#volumes).
+To find a GPU offer for a persistent volume, use `gpu_listGpuOffers` with `takesVolumes`, `volumeOfferId`, or `volumeId`. The API accepts ready volumes in `requirements.volumes` at instance creation. Some volume offers also support live attachment and detachment. See [Volumes](../build/api/gpu_cloud.md#volumes).
 
 | Tool | What it does |
 |---|---|
@@ -257,6 +257,24 @@ To find a GPU offer for a persistent volume, the GPU Cloud API supports `takesVo
 | `gpu_getGpuInstanceEvents` | Reads recent provider events of a GPU instance (`tail` optional) when `actions` includes `events` |
 | `gpu_updateGpuInstance` | Renames a GPU instance or updates supported container settings (ports stay fixed on containers) |
 | `gpu_deleteGpuInstance` | Stops and deletes a GPU instance and its local disk. Poll `gpu_getGpuInstance` until `isTerminal` is `true`. |
+| `gpu_listGpuVolumeOffers` | Lists persistent volume offers and their compatibility |
+| `gpu_quoteGpuVolume` | Quotes the price of a volume |
+| `gpu_listGpuVolumes` | Lists your volumes |
+| `gpu_createGpuVolume` | Creates a persistent volume using a `requestKey` |
+| `gpu_getGpuVolume` | Reads a volume's status, attachment, and billing |
+| `gpu_renameGpuVolume` | Renames a volume |
+| `gpu_attachGpuVolume` | Attaches a `live` volume to a compatible running instance |
+| `gpu_detachGpuVolume` | Detaches a `live` volume from a running instance |
+
+#### Persistent volume workflow
+
+1. Use `gpu_listGpuVolumeOffers` to find an offer in the instance's datacenter. Check its location, size bounds, and `compatibility`.
+2. Use `gpu_quoteGpuVolume` to check the price. Create the volume with `gpu_createGpuVolume` and a `requestKey`.
+3. Use `gpu_getGpuVolume` until the volume is available. Use `gpu_listGpuOffers` with `volumeId` to find a compatible GPU offer.
+4. To attach at creation, include the volume ID in `requirements.volumes` when quoting and creating the instance.
+5. For a `live` volume, you can instead use `gpu_attachGpuVolume` on a compatible running instance. To detach it, unmount the filesystem in the guest first, then call `gpu_detachGpuVolume`.
+
+An `at_creation` volume attaches when the instance is created, not through the live attach tool. Persistent volumes survive instance deletion and spot preemption. They continue to be billed while unattached until deleted. For deletion, use the [GPU Cloud API](../build/api/gpu_cloud.md#volumes).
 
 ### Cloud Agents
 

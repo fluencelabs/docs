@@ -7,13 +7,13 @@ import TabItem from '@theme/TabItem';
 
 # Connect an AI client through MCP
 
-The Fluence MCP server lets an AI client manage CPU virtual machines, disks, networks, public IP addresses, GPU Cloud instances, and cloud agents in your Fluence Cloud account. The client signs in with a Fluence API key, and the key's permissions decide which operations the client can run.
+The Fluence MCP server lets an AI client manage CPU virtual machines, disks, networks, public IP addresses, GPU Cloud instances and volumes, and cloud agents in your Fluence Cloud account. The client signs in with a Fluence API key, and the key's permissions decide which operations the client can run.
 
 The server is free to use. You pay from your Fluence balance only for the resources that the agent creates.
 
 The server does not manage balance top-ups, payments, API keys, or your account profile. To use Cloud Agents tools, open **Cloud agents** in the Fluence Console once to connect your account. For the full list of tools and limits, see the [MCP server reference](./mcp_reference.md).
 
-For persistent GPU volume operations and attachment modes, see the [GPU Cloud API](../build/api/gpu_cloud.md#volumes).
+For GPU volume tools and the attachment workflow, see the [MCP server reference](./mcp_reference.md#persistent-volume-workflow).
 
 ## Before you start
 
@@ -33,7 +33,7 @@ Create a separate key for each client. You can then revoke one client without af
    - To let the agent view your resources without changing them, choose **Read only**. With this preset the agent cannot read the VM catalog or prices.
    - To let the agent create and launch VMs, choose **Custom scopes**. Set **Virtual machines** to **Manage**, and give **View** access to the SSH keys, subnets, and security groups that the VMs use. Choosing **Manage** for virtual machines also adds access to the catalog and prices.
    - To let the agent delete disks or public IP addresses, also set **Disks** or **Public IP addresses** to **Manage**.
-   - To let the agent find or rent GPU instances (`gpu_*`), include `gpu:read` or `gpu:write`. In the console, setting **View & manage** on **GPU containers** or **GPU VMs & bare metal** also grants access to GPU Cloud tools.
+   - To let the agent find or manage GPU instances and volumes (`gpu_*`), include `gpu:read` or `gpu:write`. In the console, setting **View & manage** on **GPU containers** or **GPU VMs & bare metal** also grants access to GPU Cloud tools.
    - To let the agent inspect, launch, or configure cloud agents (`agents_*`), include `agents:read`, `agents:run`, or `agents:write`, and connect **Cloud agents** in the console.
 3. Set an expiration date and create the key.
 4. Copy the key and store it in a password manager or an environment variable. The console shows the key only once.
