@@ -467,7 +467,7 @@ The offer's `compatibility.attach` determines how you can attach:
 - `at_creation`: include the volume in `requirements.volumes` when creating an instance.
 - `live`: you can also attach a free volume to a compatible running instance with `/attach` and `{"instanceId": "<INSTANCE_ID>"}`. To detach it, unmount the filesystem in the guest first, then call `/detach`. Read the volume until it is `available`.
 
-Check `compatibility.workloads`, `rentalTypes`, and `actions` before attaching. For block storage, format and mount the device inside the instance. Read `placement.volumes` for the device path when the provider supplies one.
+Check `compatibility.workloads`, `rentalTypes`, and `actions` before attaching. For block storage, read `placement.volumes` for the device path when the provider supplies one. Format a newly created blank volume only once, during its initial setup. Never format a previously used or reattached volume: formatting destroys its data. Mount its existing filesystem directly inside the instance. If you are unsure whether a volume has a filesystem, check it with `blkid` before proceeding.
 
 Volume billing is separate from instance billing. A volume is billed by size until deletion, including while it is available and unattached. Its data survives instance deletion and spot preemption. Delete the volume when you no longer need its data to stop its charges.
 
