@@ -239,6 +239,8 @@ Rules that agents often get wrong:
 
 GPU Cloud tools need `gpu:read` for discovery, quotes, and reads, and `gpu:write` to create, update, or delete instances (`gpu:write` also allows `gpu:read` calls). Quote an instance with `gpu_quoteGpuInstance` before calling `gpu_createGpuInstance`, and keep the same `requirements` and workload between the two calls. For full field rules, see the [GPU Cloud API](../build/api/gpu_cloud.md).
 
+To find a GPU offer for a persistent volume, the GPU Cloud API supports `takesVolumes`, `volumeOfferId`, and `volumeId` on `GET /v3/gpu/offers`. The API accepts ready volumes in `requirements.volumes` at instance creation. Some volume offers also support live attachment and detachment. See [Volumes](../build/api/gpu_cloud.md#volumes).
+
 | Tool | What it does |
 |---|---|
 | `gpu_pickGpuOffers` | Returns the cheapest offers on sale with at least `minVramGib` per GPU and ready `requirements` |

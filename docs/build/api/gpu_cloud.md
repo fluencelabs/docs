@@ -18,8 +18,8 @@ Send an API key in the `X-API-KEY` header, or an access token in `Authorization:
 
 | To | Scope |
 |---|---|
-| List images, models, and recipes, read offers, get quotes, and read your instances | `gpu:read` |
-| Create, change, and delete instances, and everything that `gpu:read` allows | `gpu:write` |
+| List images, models, recipes and volume offers, get quotes, and read your instances and volumes | `gpu:read` |
+| Create, change, and delete instances and volumes, and everything that `gpu:read` allows | `gpu:write` |
 
 When you create a key in the Fluence Console, give it **View & manage** access to **GPU containers** or **GPU VMs & bare metal**. See [Settings](../settings.md). These options give `akash:write` and `spheron:write`, the scopes of the [legacy GPU API](#legacy-gpu-api). A key with either scope also works with `/v3/gpu`, for reading and for changes. A key created before your account had GPU access has no GPU scopes. Create a new key.
 
@@ -69,7 +69,7 @@ When you create a key in the Fluence Console, give it **View & manage** access t
 | `GET` | `/v3/gpu/recipes` | Lists portable app recipes, such as `vllm` and `comfyui`, with startup script templates, ports, parameters, and optional container images |
 | `GET` | `/v3/gpu/recipes/{slug}` | Returns one app recipe by slug |
 
-The OpenAPI document also has volume endpoints. Volumes are not available yet. See [Volumes](#volumes).
+For persistent storage endpoints, see [Volumes](#volumes).
 
 ## Find an offer
 
@@ -99,6 +99,8 @@ Choose the call that matches what you know:
 | `available` | `false` also lists offers without capacity left. Without credentials, only offers on sale are listed. |
 | `q` | Text in the GPU vendor or GPU model, a country code, a country name in English, or a region label |
 
+`GET /v3/gpu/offers` also accepts `takesVolumes=true`, `volumeOfferId`, or `volumeId` to find offers compatible with persistent volumes. Do not combine `volumeOfferId` and `volumeId`. A named volume takes precedence over `takesVolumes`.
+
 To sort, set `sort` to `price`, `vram`, `vcpu`, `memory`, `storage`, or `availability`, and `order` to `asc` or `desc`. Without `sort`, the cheapest offers come first.
 
 Name GPU models exactly as offers name them, for example `rtx4090` or `h100`. `GET /v3/gpu/offer-facets` lists the models on sale. A filter with an unknown model returns an empty list. In a quote or a create request, an unknown model in `requirements.gpu.model` returns `invalid_input`.
@@ -115,7 +117,7 @@ Besides the hardware and the price, an offer has these fields:
 - `hostTier`: `dedicated`, `shared`, or `unknown`.
 - `region`: where the machine runs. `region.country` is a two-letter ISO code, or `null` if the country is not known. `region.label` identifies the place. It is the country code and a number, for example `US-5`, or `LOC-4` when the country is not known. Pass it in the `regionLabel` filter, or in `requirements.region.label`.
 - `provider`, `dataCenter`, and `origin`: `provider` is `fluence` for every offer, `dataCenter` is `null`, and `origin` repeats the region.
-- `topology`: the GPU links of the machine. `nvlink` is `true` when its GPUs are connected with NVLink. `interconnect` names the fabric between the machines of a cluster, and `nodes` is the number of machines that one instance rents.
+- `topology`: the GPU links of the machine. `nvlink` is `true` when its GPUs are connected with NVLink.
 - `provisioning`: how long the instance usually takes to be ready, in `typicalSeconds`, `upperSeconds`, or both. It can be `null`.
 - `availability`: `status` is `available`, `limited`, `sold_out`, or `unknown`. `lastOutOfStockAt` is the last time the provider refused this offer for lack of capacity. Such an offer stays on sale, and the next launch can succeed.
 - `capabilities`: what an instance of the offer supports. `logs`, `events`, `update`, and `ports` say whether you can read logs and events, change the container, or replace inbound ports on a running VM or bare metal server. `reboot` is `hard`, `soft`, `container`, or `null`. `portProtocols`, `portRequired`, `environment`, and `privateRegistry` limit container settings. `machinePorts` (`requested`, `all`, or `not_configurable`), `startupScript` (with `startupScriptMaxBytes`), and `disk` (`minGib`, `maxGib`, `stepGib`) describe VM, bare metal, and disk options. See [Create the instance](#create-the-instance).
@@ -296,7 +298,8 @@ Send `POST /v3/gpu/instances` with an `Idempotency-Key` header. The body has:
   - `gpu`: `vendor`, `model`, and `count`, as offers name them.
   - `offerId` to rent one exact offer, or `maxPricePerHour` to let the API choose the cheapest matching offer at or below this price. One of them is required. With `offerId`, the other requirements must still fit the offer.
   - `rentalType`: `on_demand` or `spot`. On-demand is the default.
-  - Optional limits, such as `minVcpu`, `minMemoryGib`, `minStorageGib`, `region`, `hostTier`, `cpuArchitecture`, `nvlink`, and `nodes`.
+  - Optional limits, such as `minVcpu`, `minMemoryGib`, `minStorageGib`, `region`, `hostTier`, `cpuArchitecture`, and `nvlink`.
+  - `volumes`: existing, ready volume IDs to attach at creation. See [Volumes](#volumes).
 - Exactly one of `container`, `vm`, or `baremetal`, matching the workload.
 - Optional instance controls:
   - `allowPlacementFallback`: boolean (default `false`, not allowed with `requirements.offerId`). Permits one compatible replacement offer if the first placement fails with a capacity refusal before allocation.
@@ -435,17 +438,38 @@ Add `tail=N` to get the last `N` lines. The provider can return fewer.
 
 ### Delete an instance
 
-`DELETE /v3/gpu/instances/{id}` ends the instance. It answers `202` when it starts closing the instance, and `200` if the instance is already closing or ended, so you can repeat it. Billing stops when you delete the instance: `isBilling` becomes `false` and `endedAt` is set, while `status` can still read `terminating` for a short while. The local disk of the instance and its data are deleted.
+`DELETE /v3/gpu/instances/{id}` ends the instance. It answers `202` when it starts closing the instance, and `200` if the instance is already closing or ended, so you can repeat it. Billing stops when you delete the instance: `isBilling` becomes `false` and `endedAt` is set, while `status` can still read `terminating` for a short while. The local disk of the instance and its data are deleted. Persistent volumes remain and continue to be billed.
 
 After you delete an instance, read it until `isTerminal` is `true`. After an instance ends, `charged.total` can read `0` or grow for a few minutes. It is final when it is above `0` and does not change between two reads a minute apart.
 
 ## Volumes
 
-:::warning
-Volumes are not available yet. The volume API may change before it opens.
-:::
+A persistent volume stores data separately from an instance. A volume belongs to a datacenter: its `region.country` and `region.label` identify its location. It can attach only to a compatible instance in the same location.
 
-A volume is block storage that outlives instances. The OpenAPI document has the volume endpoints under `/v3/gpu/volume-offers`, `/v3/gpu/volume-quotes`, and `/v3/gpu/volumes`. Until volumes open, `GET /v3/gpu/volume-offers` returns an empty list and you cannot create a volume. Offers show `capabilities.volumes: 0`.
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/v3/gpu/volume-offers` | Lists volume offers and compatibility |
+| `POST` | `/v3/gpu/volume-quotes` | Estimates the price of an offer and size |
+| `POST`, `GET` | `/v3/gpu/volumes` | Creates or lists volumes |
+| `GET`, `PATCH`, `DELETE` | `/v3/gpu/volumes/{id}` | Reads, renames, or deletes a volume |
+| `GET` | `/v3/gpu/volumes/by-idempotency-key` | Finds a volume by its creation key |
+| `POST` | `/v3/gpu/volumes/{id}/attach` | Attaches a volume to a running instance where live attachment is supported |
+| `POST` | `/v3/gpu/volumes/{id}/detach` | Detaches a volume from a running instance where live attachment is supported |
+
+1. List volume offers and check `region`, size bounds, `sizeStepGib`, `price`, and `compatibility`. Use `targetOfferId` to check a particular GPU offer.
+2. Quote a volume with `offerId` and `sizeGib`. The quote gives `price.perHour`, `perStep`, and `minimumCharge` in USD. The offer's `perGibHour` is the rate per GiB-hour; billing rounds each step, so use the quote for the actual charge.
+3. Create the volume with `name`, `offerId`, and `sizeGib`, and an `Idempotency-Key` header. Read the volume until it is `available`. Its size cannot be changed.
+4. Find a compatible GPU offer with `GET /v3/gpu/offers` using `volumeId` or `volumeOfferId`. `takesVolumes=true` finds offers that accept a volume. `capabilities.volumes` gives the number of volume slots at creation.
+5. To attach at instance creation, include the ready volume in `requirements.volumes` as an array of objects with `volumeId`. Quote and create the instance with the same requirements.
+
+The offer's `compatibility.attach` determines how you can attach:
+
+- `at_creation`: include the volume in `requirements.volumes` when creating an instance.
+- `live`: you can also attach a free volume to a compatible running instance with `/attach` and `{"instanceId": "<INSTANCE_ID>"}`. To detach it, unmount the filesystem in the guest first, then call `/detach`. Read the volume until it is `available`.
+
+Check `compatibility.workloads`, `rentalTypes`, and `actions` before attaching. For block storage, format and mount the device inside the instance. Read `placement.volumes` for the device path when the provider supplies one.
+
+Volume billing is separate from instance billing. A volume is billed by size until deletion, including while it is available and unattached. Its data survives instance deletion and spot preemption. Delete the volume when you no longer need its data to stop its charges.
 
 ## Errors
 

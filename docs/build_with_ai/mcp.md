@@ -13,6 +13,8 @@ The server is free to use. You pay from your Fluence balance only for the resour
 
 The server does not manage balance top-ups, payments, API keys, or your account profile. To use Cloud Agents tools, open **Cloud agents** in the Fluence Console once to connect your account. For the full list of tools and limits, see the [MCP server reference](./mcp_reference.md).
 
+For persistent GPU volume operations and attachment modes, see the [GPU Cloud API](../build/api/gpu_cloud.md#volumes).
+
 ## Before you start
 
 You need:
