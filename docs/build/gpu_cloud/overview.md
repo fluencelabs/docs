@@ -42,9 +42,15 @@ A spot instance usually costs less. It runs on capacity that the provider can ta
 
 - When the provider takes the machine back, the instance ends.
 - Any stop ends a spot instance, including a shutdown from inside the machine.
-- When a spot instance ends, its disk and data are deleted.
+- When a spot instance ends, its local disk and data are deleted. Persistent volumes remain.
 
-Use spot instances for work that can stop and start again, and keep your data outside the instance.
+Use spot instances for work that can stop and start again, and keep your data outside the instance's local disk.
+
+## Persistent volumes
+
+Persistent volumes store data separately from the instance's local disk. Volume offers are tied to a datacenter and can attach only to compatible GPU offers in the same location. Some support attachment to a running instance; others attach only when you create the instance. See [Volumes in the GPU Cloud API](../api/gpu_cloud.md#volumes).
+
+Volume data survives instance deletion and spot preemption. Volume billing is separate from instance billing and continues while the volume is unattached, until you delete the volume.
 
 ## Instance statuses
 
@@ -72,4 +78,4 @@ GPU instances are billed in USD from your account balance, for the time they run
 
 To launch an instance, your balance must cover its minimum charge on top of the amount that your running resources already hold.
 
-When your balance runs out, Fluence ends your GPU instances within minutes. Their disks and data are deleted. Keep enough balance to keep instances running. See [Payment and balance management](../balance.md).
+When your balance runs out, Fluence ends your GPU instances within minutes. Their local disks and data are deleted. Keep enough balance to keep instances running. See [Payment and balance management](../balance.md).

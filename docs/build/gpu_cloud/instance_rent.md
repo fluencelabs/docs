@@ -8,6 +8,8 @@ This guide shows how to rent a GPU instance in the **GPU cloud** section of the 
 
 Before you start, top up your balance. To launch, your balance must cover the minimum charge of the instance on top of what your running resources already hold. See the [billing model](./overview.md#billing-model).
 
+To attach a persistent volume at creation, use the [GPU Cloud API](../api/gpu_cloud.md#volumes) to find a compatible offer and supply `requirements.volumes`. Volume charges are separate from instance charges.
+
 ## Choose a GPU
 
 1. In the sidebar, open **GPU cloud** > **Marketplace**. The table lists GPU models with their lowest **Price** per hour, the **GPUs per instance** you can get, the **Locations**, and the number of **Offers**.
