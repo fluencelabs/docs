@@ -10,6 +10,7 @@ const path = require('path');
  */
 
 const SPECIAL_FILES = ['llms_txt_override.md', 'llms_txt_include_head.md'];
+const EXCLUDED_DOC_PREFIXES = ['build/runners/'];
 
 function isSpecialFile(filename) {
   return SPECIAL_FILES.includes(path.basename(filename));
@@ -71,7 +72,8 @@ function buildItemLines(items, baseUrl, docsDir) {
 
   for (const item of items) {
     if (typeof item === 'string') {
-      if (isSpecialFile(item + '.md') || isSpecialFile(path.basename(item) + '.md')) {
+      if (EXCLUDED_DOC_PREFIXES.some((prefix) => item.startsWith(prefix)) ||
+          isSpecialFile(item + '.md') || isSpecialFile(path.basename(item) + '.md')) {
         continue;
       }
       const filePath = path.join(docsDir, item + '.md');
@@ -86,9 +88,11 @@ function buildItemLines(items, baseUrl, docsDir) {
         lines.push(`- [${displayTitle}](${url})`);
       }
     } else if (item.type === 'category') {
+      const childLines = buildItemLines(item.items || [], baseUrl, docsDir);
+      if (childLines.length === 0) continue;
       lines.push('');
       lines.push(`### ${item.label}`);
-      lines.push(...buildItemLines(item.items || [], baseUrl, docsDir));
+      lines.push(...childLines);
     }
   }
 
