@@ -13,7 +13,8 @@
     "write-translations": "docusaurus write-translations",
     "write-heading-ids": "docusaurus write-heading-ids",
     "typecheck": "tsc",
-    "gate": "npm run typecheck && npm run build"
+    "test": "node --test plugins/llms-txt-plugin/index.test.js",
+    "gate": "npm test && npm run typecheck && npm run build"
   },
   "dependencies": {
     "@docusaurus/core": "^3.7.0",
