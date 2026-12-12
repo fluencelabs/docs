@@ -28,7 +28,7 @@ test('omits empty nested categories while retaining populated categories', async
         { type: 'category', label: 'Excluded child', items: ['build/runners/overview'] },
       ] },
       { type: 'category', label: 'Mixed', items: [
-        'build/runners/connect_repository', 'build/overview',
+        'build/runners/connect_repository', 'build/runners/synthetic', 'build/overview',
       ] },
       { type: 'category', label: 'Populated', items: ['build/another'] },
     ],
@@ -38,6 +38,7 @@ test('omits empty nested categories while retaining populated categories', async
   assert.ok(!content.includes('### Excluded parent'));
   assert.ok(!content.includes('### Excluded child'));
   assert.ok(content.includes('### Mixed'));
+  assert.ok(!content.includes('/docs/build/runners/synthetic.md'));
   assert.ok(content.includes('/docs/build/overview.md'));
   assert.ok(content.includes('### Populated'));
   assert.ok(content.includes('/docs/build/another.md'));
