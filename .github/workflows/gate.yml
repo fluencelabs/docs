@@ -12,7 +12,7 @@ concurrency:
 jobs:
   gate:
     name: Typecheck and build
-    runs-on: ubuntu-latest
+    runs-on: fluence-4
     steps:
       - name: Checkout
         uses: actions/checkout@v4
