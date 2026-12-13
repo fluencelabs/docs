@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Light palette */
+:root {
+  --color-fd-background: #fafafa;
+  --color-fd-foreground: #0e101a;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #0e101a;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #0e101a;
+  --color-fd-muted: #f4f4f6;
+  --color-fd-muted-foreground: #525866;
+  --color-fd-secondary: #eceef2;
+  --color-fd-secondary-foreground: #0e101a;
+  --color-fd-accent: #e6eeff;
+  --color-fd-accent-foreground: #0e101a;
+  --color-fd-border: rgba(14, 16, 26, 0.1);
+  --color-fd-primary: #2d68ff;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-ring: #2d68ff;
+}
+
+/* Spacious obsidian graphite dark palette with Fluence cobalt accent */
+.dark {
+  --color-fd-background: #09090b;
+  --color-fd-foreground: #f4f4f6;
+  --color-fd-card: #111115;
+  --color-fd-card-foreground: #f4f4f6;
+  --color-fd-popover: #131318;
+  --color-fd-popover-foreground: #f4f4f6;
+  --color-fd-muted: #141419;
+  --color-fd-muted-foreground: #a1a1aa;
+  --color-fd-secondary: #1b1b22;
+  --color-fd-secondary-foreground: #e4e4e7;
+  --color-fd-accent: #182238;
+  --color-fd-accent-foreground: #ffffff;
+  --color-fd-border: rgba(255, 255, 255, 0.09);
+  --color-fd-primary: #5e8eff;
+  --color-fd-primary-foreground: #09090b;
+  --color-fd-ring: #2d68ff;
+}
+
+::selection {
+  background-color: rgba(45, 104, 255, 0.28);
+  color: inherit;
+}
+
+html {
+  scrollbar-gutter: stable;
+  caret-color: #2d68ff;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+.prose a {
+  text-underline-offset: 4px;
+}
+
+.prose table {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.24);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(45, 104, 255, 0.45);
+}

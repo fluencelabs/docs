@@ -1,0 +1,13 @@
+.git
+.github
+.worktrees
+node_modules
+.next
+out
+.source
+content
+npm-debug.log*
+.DS_Store
+AGENTS*.md
+CLAUDE*.md
+REALITY.md
