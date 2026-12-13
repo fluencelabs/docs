@@ -22,7 +22,7 @@ export default async function Page(props: PageProps<'/[...slug]'>) {
   const { body: MDX, toc } = await page.data.load();
   const canonicalUrl = `${siteOrigin}${docsBasePath}${page.url}`;
   const markdownUrl = `${docsBasePath}${page.url}.md`;
-  const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/docs/${encodeURI(page.path)}`;
+  const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/docs/${encodeURI(page.path.replace(/\.mdx$/, '.md'))}`;
 
   return (
     <DocsPage toc={toc} full={page.data.full}>
