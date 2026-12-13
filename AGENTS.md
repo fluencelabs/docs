@@ -1,12 +1,12 @@
 # fluence-docs
 
-Source of the public Fluence documentation at https://fluence.dev. It covers renting CPU and GPU compute, the public API, AI agent access, staking, and connecting servers as a provider. The site is built with Docusaurus 3 and deployed by Vercel: a merged PR is live on fluence.dev within minutes.
+Source of the public Fluence documentation at https://fluence.ai/docs. It covers renting CPU and GPU compute, the public API, AI agent access, staking, and connecting servers as a provider. The site is built with Next.js and Fumadocs as a static export served by nginx.
 
 If `AGENTS.local.md` exists in the repository root, read it before acting. It holds machine-local agent configuration that is not published.
 
 ## Before you write
 
-- Read the "Contributing" section of `README.md`. It defines file layout, image rules, which MDX components the markdown plugin keeps or drops, and the `llms.txt` rules.
+- Read the "Contributing" section of `README.md`. It defines file layout, image rules, which MDX components are supported, and the `llms.txt` rules.
 - Check every claim about product behaviour against the live product before you write it: the console, the API reference at https://api.fluence.dev/scalar, and live API responses. Memory and old pages are not sources.
 - If you could not observe a behaviour, do not state it as fact. Leave it out, or list it in the PR description under "Not verified".
 - This repository is public. Do not write internal service names, repository names, hostnames, people's names, or agent tooling into pages, commits, or PR descriptions. Describe the product as a user sees it.
@@ -17,10 +17,10 @@ If `AGENTS.local.md` exists in the repository root, read it before acting. It ho
 |---|---|
 | Install dependencies | `npm ci` |
 | Run the dev server | `npm run dev` |
-| Run the gate (typecheck and build; broken links and anchors fail it) | `npm run gate` |
-| Serve the production build | `npm run serve` |
+| Run the gate (prepare docs, typecheck, static build, and export checks) | `npm run gate` |
+| Serve the production build | `npm run start` |
 
-Run `npm run gate` before every push. Vercel builds a preview for each PR; open the preview and read the pages you changed.
+Run `npm run gate` before every push.
 
 ## Project structure
 
@@ -31,11 +31,11 @@ Run `npm run gate` before every push. Vercel builds a preview for each PR; open 
 | `docs/connect_servers/` | Connect Servers: provider onboarding |
 | `docs/build_with_ai/` | Using the docs and the product from AI tools |
 | `sidebars.js` | Page order. A page missing here is not in the sidebar or in `llms.txt`. |
-| `docusaurus.config.ts` | Navbar, footer, plugins, site options |
-| `vercel.json` | Redirects and headers. When you move or delete a page, add a permanent redirect from the old URL. |
-| `plugins/llms-txt-plugin/` | Generates `llms.txt` indexes from `sidebars.js` |
-| `plugins/markdown-source-plugin/` | Generates the `.md` version of every page and the "Copy as Markdown" menu |
-| `src/pages/` | Landing page |
+| `next.config.mjs` | Static export and `/docs` basePath configuration |
+| `nginx/default.conf` | Redirects, headers, and static serving rules. When you move or delete a page, add a permanent redirect from the old URL. |
+| `scripts/prepare-docs.mjs` | Converts `docs/` to Fumadocs MDX and generates raw `.md` files, `llms.txt` indexes, and `sitemap.xml` |
+| `scripts/verify-export.mjs` | Validates the static export output (`out/`) |
+| `src/` | Next.js App Router, Fumadocs layout, GA4 analytics, and UI components |
 
 ## Writing rules
 

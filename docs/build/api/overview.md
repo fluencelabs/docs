@@ -66,12 +66,11 @@ Each key has a set of permissions, called scopes, and an expiration date. The AP
 | Top-ups and payments | `billing:get_history`, `billing:get_spending_history` | `billing:top_up` |
 | GPU instances and offers (`/v3/gpu`) | `gpu:read` | `gpu:write` |
 | Cloud agents (`/v3/agents`) | `agents:read` | `agents:run`, `agents:write` |
-| Runners | `runners:read` | `runners:write` |
 | Legacy GPU containers (`/gpu`) | | `akash:write` |
 | Legacy GPU virtual machines and bare metal (`/gpu`) | | `spheron:write` |
 
 - A key can only get scopes that your account has. A key created before your account had GPU access does not get the GPU scopes later. To use the GPU API, create a new key.
-- A `write` scope does not include the matching `read` scope. To create and then read a VM, a key needs both `vms:write` and `vms:read`. The exceptions are `gpu:write` (includes `gpu:read`), `agents:write` (includes `agents:run` and `agents:read`), `agents:run` (includes `agents:read`), and `runners:write` (includes `runners:read`).
+- A `write` scope does not include the matching `read` scope. To create and then read a VM, a key needs both `vms:write` and `vms:read`. The exceptions are `gpu:write` (includes `gpu:read`), `agents:write` (includes `agents:run` and `agents:read`), and `agents:run` (includes `agents:read`).
 - A key with `akash:write` or `spheron:write` also works with `/v3/gpu`. The legacy GPU API does not accept read-only scopes: to list or read instances there, a key needs `akash:write` or `spheron:write`.
 - In the Fluence Console, the **Read only** preset does not include `clusters:read`, `vm:list`, or `prices:read`. A key with only this preset cannot read the catalog or prices.
 

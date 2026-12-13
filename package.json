@@ -1,57 +1,36 @@
 {
   "name": "fluence-docs",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
-    "docusaurus": "docusaurus",
-    "dev": "docusaurus start",
-    "build": "docusaurus build",
-    "swizzle": "docusaurus swizzle",
-    "deploy": "docusaurus deploy",
-    "clear": "docusaurus clear",
-    "serve": "docusaurus serve",
-    "write-translations": "docusaurus write-translations",
-    "write-heading-ids": "docusaurus write-heading-ids",
-    "typecheck": "tsc",
-    "test": "node --test plugins/llms-txt-plugin/index.test.js",
-    "gate": "npm test && npm run typecheck && npm run build"
+    "prepare-docs": "node scripts/prepare-docs.mjs",
+    "dev": "npm run prepare-docs && next dev",
+    "build": "npm run prepare-docs && next build",
+    "start": "npx --yes serve out",
+    "typecheck": "npm run prepare-docs && next typegen && tsc --noEmit",
+    "verify-export": "node scripts/verify-export.mjs",
+    "gate": "npm run prepare-docs && next typegen && tsc --noEmit && next build && npm run verify-export"
   },
   "dependencies": {
-    "@docusaurus/core": "^3.7.0",
-    "@docusaurus/plugin-google-gtag": "^3.7.0",
-    "@docusaurus/preset-classic": "^3.7.0",
-    "@docusaurus/theme-mermaid": "^3.7.0",
-    "@mdx-js/react": "^3.1.0",
-    "clsx": "^2.1.1",
-    "docusaurus-plugin-sass": "^0.2.6",
-    "mermaid": "^11.4.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-player": "^2.16.0",
-    "rehype-katex": "^7.0.1",
-    "remark-math": "^6.0.0",
-    "sass": "^1.85.0"
+    "fumadocs-core": "16.20.4",
+    "fumadocs-mdx": "16.1.1",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.4",
+    "lucide-react": "^1.91.0",
+    "next": "16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@docusaurus/module-type-aliases": "^3.7.0",
-    "@docusaurus/tsconfig": "^3.7.0",
-    "@types/react": "^18.3.1",
-    "typescript": "~5.7.3"
-  },
-  "browserslist": {
-    "production": [
-      ">0.5%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.8.3"
   },
   "engines": {
-    "node": ">=18.0"
-  },
-  "prettier": {}
+    "node": ">=22.0"
+  }
 }

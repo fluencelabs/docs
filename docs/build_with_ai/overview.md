@@ -24,15 +24,15 @@ An agent with an EVM or Tempo wallet can top up a Fluence balance over HTTP with
 
 ### llms.txt
 
-The [`/llms.txt`](https://fluence.dev/llms.txt) file is the entry point for LLM agents. It follows the [llms.txt convention](https://llmstxt.org/) and links to an `llms.txt` file for each section. Each section file links to the markdown version of every page in that section.
+The [`/docs/llms.txt`](https://fluence.ai/docs/llms.txt) file is the entry point for LLM agents. It follows the [llms.txt convention](https://llmstxt.org/) and links to an `llms.txt` file for each section. Each section file links to the markdown version of every page in that section.
 
 | File | Contents |
 |------|-------------|
-| [`/llms.txt`](https://fluence.dev/llms.txt) | Root index with links to all section indexes |
-| [`/docs/build/llms.txt`](https://fluence.dev/docs/build/llms.txt) | Build: renting and managing compute, the API, x402 and Tempo MPP |
-| [`/docs/build_with_ai/llms.txt`](https://fluence.dev/docs/build_with_ai/llms.txt) | Build with AI: the MCP server and this page |
-| [`/docs/stake/llms.txt`](https://fluence.dev/docs/stake/llms.txt) | Stake: staking FLT and claiming tokens from the Fluence chain |
-| [`/docs/connect_servers/llms.txt`](https://fluence.dev/docs/connect_servers/llms.txt) | Connect Servers: provider onboarding |
+| [`/docs/llms.txt`](https://fluence.ai/docs/llms.txt) | Root index with links to all section indexes |
+| [`/docs/build/llms.txt`](https://fluence.ai/docs/build/llms.txt) | Build: renting and managing compute, the API, x402 and Tempo MPP |
+| [`/docs/build_with_ai/llms.txt`](https://fluence.ai/docs/build_with_ai/llms.txt) | Build with AI: the MCP server and this page |
+| [`/docs/stake/llms.txt`](https://fluence.ai/docs/stake/llms.txt) | Stake: staking FLT and claiming tokens from the Fluence chain |
+| [`/docs/connect_servers/llms.txt`](https://fluence.ai/docs/connect_servers/llms.txt) | Connect Servers: provider onboarding |
 
 Give an agent the root `llms.txt`, or paste a section's `llms.txt` into a chat to give the model a list of pages with direct links.
 
@@ -41,7 +41,7 @@ Give an agent the root `llms.txt`, or paste a section's `llms.txt` into a chat t
 Every page is also available as markdown. Add `.md` to the page URL:
 
 ```text
-https://fluence.dev/docs/build/overview → https://fluence.dev/docs/build/overview.md
+https://fluence.ai/docs/build/overview → https://fluence.ai/docs/build/overview.md
 ```
 
 The markdown version has no MDX syntax, React components, or front matter, so you can paste it into ChatGPT, Claude, Cursor, or any other tool.

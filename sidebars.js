@@ -45,14 +45,6 @@ const sidebars = {
     },
     {
       type: "category",
-      label: "Runners",
-      items: [
-        "build/runners/overview",
-        "build/runners/connect_repository",
-      ],
-    },
-    {
-      type: "category",
       label: "API",
       items: [
         "build/api/overview",
