@@ -83,6 +83,19 @@ function main() {
     assert.ok(!text.includes('https://fluence.dev/'), 'Stale fluence.dev URL found in llms/sitemap');
   }
 
+  // Verify spacious layout CSS variables were generated (guards against missing sidebar/TOC)
+  const cssFiles = walkFiles(OUT).filter((f) => f.endsWith('.css'));
+  assert.ok(cssFiles.length > 0, 'Expected at least one compiled CSS file in out/');
+  const combinedCss = cssFiles.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+  assert.ok(
+    combinedCss.includes('--fd-sidebar-col:var(--fd-sidebar-width)'),
+    'Missing spacious layout --fd-sidebar-col rule in compiled CSS (sidebar would render at 0px)'
+  );
+  assert.ok(
+    combinedCss.includes('--fd-toc-width:calc(var(--spacing)'),
+    'Missing spacious layout --fd-toc-width rule in compiled CSS (TOC would render at 0px)'
+  );
+
   console.log('[verify-export] All static export checks passed.');
 }
 
