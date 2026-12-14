@@ -1,7 +1,7 @@
 export function FluenceFooter() {
   return (
     <footer className="order-last mt-6 border-t border-fd-border pt-5 pb-6 text-xs text-fd-muted-foreground not-prose flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <span>© {new Date().getFullYear()} Cloudless Labs</span>
+      <span>© {new Date().getFullYear()} Fluence</span>
       <nav aria-label="Footer links" className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <a
           href="https://x.com/fluence_project"
