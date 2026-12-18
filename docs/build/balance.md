@@ -58,6 +58,40 @@ You can have only one pending top-up at a time. To start a new one, complete or 
 Don't pay for a top-up that was canceled or has expired. If a payment arrives after that, write to support@fluence.ai to have it credited.
 :::
 
+## Auto top-up
+
+Auto top-up charges a saved card and adds the amount to your balance when the balance falls below a threshold. It helps prevent your CPU VMs and GPU instances from stopping because the balance reached 0 USD.
+
+Auto top-up works with card payments through [Stripe](https://stripe.com/) only. It does not charge crypto or promo codes.
+
+### Set up Auto top-up
+
+1. Open the **Billing** page.
+2. Save a payment card. The console opens the Stripe page where you enter the card details.
+3. Set the rule:
+   - **Threshold**: the balance, in USD, at which Fluence charges the card.
+   - **Top-up amount**: the fixed amount, in USD, that Fluence adds each time.
+   - **Monthly limit** (optional): the most Fluence charges in one calendar month.
+4. Save the rule.
+
+### Auto top-up states
+
+| State | Meaning |
+|-------|---------|
+| Off | No rule is set, or you turned it off. Fluence does not charge your card. |
+| Active | The rule works. Fluence charges the card when the balance falls below the threshold. |
+| Paused | Fluence stopped charging. This happens when a card charge fails or the monthly limit is reached. |
+
+To resume a paused rule, open the **Billing** page. If a charge failed, update the card, then resume the rule. If the monthly limit was reached, raise the limit or wait for the next month.
+
+### Undersized-rule warning
+
+If your active resources spend more than the rule can cover, the **Billing** page shows a warning. This happens when your spend grows beyond the threshold or the daily capacity of the rule. To fix it, raise the threshold or the top-up amount, as the warning recommends.
+
+:::warning
+If Auto top-up is Off or Paused and your balance reaches 0 USD, Fluence stops your CPU VMs. See [If your balance runs out](./cpu_cloud/overview.md#if-your-balance-runs-out).
+:::
+
 ## Top-up history
 
 The **Top-up history** table on the **Billing** page lists your top-ups with their amount, deposit method, and status:
