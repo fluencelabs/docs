@@ -27,7 +27,8 @@ A VM is made of resources that are created, billed, and deleted separately:
 | `new`, `launching` | New, Launching | Provisioning has started |
 | `launched` | Launched | The platform sees the VM as running |
 | `updating`, `restarting`, `softRebooting` | Updating, Restarting, Soft rebooting | A change or a reboot is in progress |
-| `suspending`, `suspended` | Suspending, Suspended | The platform is stopping the VM, or has stopped it |
+| `suspending`, `suspended` | Suspending, Suspended | The account is being suspended, or is suspended, for example when the balance reaches 0 USD |
+| `stopping`, `stopped` | Stopping, Stopped | The CPU VM is halted. Compute is billed at $0/h, and the VM releases its vCPU and RAM quota but still counts toward your VM count. Boot and data disks and the public IP address stay attached. |
 | `terminating`, `terminated` | Terminating, Terminated | The VM is being removed, or has been removed |
 | `failed` | Failed | The VM failed |
 | `unknown` | Checking | The platform is checking the health of the VM. The status can return to Launched. |
@@ -38,19 +39,50 @@ A VM is made of resources that are created, billed, and deleted separately:
 - Nothing is reserved or prepaid when you launch a VM. You pay only for the time your resources exist, so there is nothing to refund when you remove them.
 - A draft is not billed. The disks and addresses created with a draft are billed from the launch.
 - Disks and public IP addresses are billed until you delete them, even when they are not attached to a VM. Removing a VM keeps its disks and addresses unless you choose to delete them.
+- Stopping a VM stops compute billing. The vCPU and RAM are $0/h while the VM is stopped, and the VM releases its vCPU and RAM quota. The VM still counts toward your VM count.
+- Attached boot and data disks and the public IPv4 address stay attached and are billed while the VM is stopped. When you start the VM, it resumes with the same disks and IP address.
 - To launch a VM, your balance must keep all your resources, including the new ones, running for at least 6 hours.
+
+:::note
+GPU instances cannot be stopped or paused. To stop billing for a GPU instance, terminate it.
+:::
 
 The **Billing** page shows your usage this month, the estimated cost for the month, and how long your balance will last.
 
 ### If your balance runs out
 
-Your resources keep running for a while, and the unpaid amount grows:
+Your VMs keep running while you have a balance, and Fluence warns you before it runs out:
 
-1. Fluence emails you when your balance is expected to run out in 7 days, 3 days, and 1 day. Accounts created with a wallet get no emails.
-2. When the unpaid amount exceeds 5 USD or stays unpaid for 3 days, Fluence removes your VMs. Your disks and public IP addresses stay and are still billed.
-3. When the unpaid amount then exceeds 20 USD or stays unpaid for 10 more days, Fluence deletes all your resources, including disks and public IP addresses. The data on the disks is lost.
+1. Fluence sends low-balance emails 7 days, 3 days, and 1 day before the balance runs out. Wallet-only accounts get no emails.
+2. When the balance reaches $0, Fluence automatically stops your CPU VMs. Disks and public IP addresses stay attached and continue to be billed. You cannot start the stopped VMs until you top up. GPU instances cannot stop, so Fluence terminates them when the balance is exhausted.
+3. If the unpaid balance exceeds $20 after your balance reaches $0, or stays unpaid for 10 days, Fluence deletes all remaining resources, including disks and public IP addresses. The data on the disks is lost.
 
-To avoid this, top up your balance. See [Payment and balance management](../balance.md).
+For top-up methods and Auto top-up, see [Payment and balance management](../balance.md).
+
+## Disk replication
+
+You choose whether a disk is replicated when you create it on **Storage** or **Compute**:
+
+| Type | Trade-off |
+|------|-----------|
+| Replicated | The disk keeps copies across storage nodes for higher availability. The hourly rate is higher than for a non-replicated disk. |
+| Non-replicated | The disk has a lower hourly rate. |
+
+You cannot convert an existing non-replicated disk to a replicated one. Create a new replicated disk, attach it to the VM, and copy the data to it.
+
+## Quotas
+
+Your account has limits on these resources:
+
+- Public IPv4 addresses, as a count
+- Storage, in GB
+- VMs, as a count
+- vCPU, as a count
+- RAM, in GB
+
+The console shows an error when an action would exceed a limit.
+
+To raise a limit, write to support@fluence.ai. State the totals you need for each resource and the workload you plan to run.
 
 ## OS images
 

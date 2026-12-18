@@ -24,6 +24,8 @@ Open a VM to see its page. It has four tabs:
 The **Manage VM** menu has:
 
 - **Reboot** restarts the VM.
+- **Stop** halts the VM. See [Stop and start a VM](#stop-and-start-a-vm).
+- **Start** resumes a stopped VM.
 - **Edit name** renames the VM.
 - **Remove VM** removes the VM. See [Remove a VM](#remove-a-vm).
 
@@ -33,6 +35,14 @@ The **Attach resources** menu has:
 - **Attach public IP** attaches a public IP address. A VM can have one.
 
 To make a disk larger, use **Increase size** on the **Disks** tab. The VM may need a reboot to see the new size.
+
+## Stop and start a VM
+
+To stop a VM, click **Stop** in the **Manage VM** menu. To resume it, click **Start**. The VM keeps its disks and public IP address.
+
+While the VM is stopped, its compute (vCPU and RAM) is billed at $0/h. Its disks and public IPv4 address remain attached and are still billed.
+
+You can start a VM that you stopped yourself at any time. Fluence also stops your CPU VMs automatically when your balance reaches $0. You can start those VMs only after you top up your balance. See [If your balance runs out](./overview.md#if-your-balance-runs-out).
 
 ## Remove a VM
 
@@ -103,4 +113,4 @@ The **Billing** page shows your balance and a usage statement for Public cloud r
 
 To download the statement for the month, click **Export usage**.
 
-If your balance runs out, Fluence removes your resources after a while. See [If your balance runs out](./overview.md#if-your-balance-runs-out).
+If your balance runs out, Fluence stops your VMs and later removes your resources. See [If your balance runs out](./overview.md#if-your-balance-runs-out).
