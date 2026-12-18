@@ -40,9 +40,9 @@ To make a disk larger, use **Increase size** on the **Disks** tab. The VM may ne
 
 To stop a VM, click **Stop** in the **Manage VM** menu. To resume it, click **Start**. The VM keeps its disks and public IP address.
 
-While the VM is stopped, its compute (vCPU and RAM) is free. Its disks and public IPv4 address remain attached and are still billed.
+While the VM is stopped, its compute (vCPU and RAM) is billed at $0/h. Its disks and public IPv4 address remain attached and are still billed.
 
-Fluence also stops your VMs when your balance reaches 0 USD. You cannot start them until you top up. See [If your balance runs out](./overview.md#if-your-balance-runs-out).
+You can start a VM that you stopped yourself at any time. Fluence also stops your CPU VMs automatically when your balance reaches $0. You can start those VMs only after you top up your balance. See [If your balance runs out](./overview.md#if-your-balance-runs-out).
 
 ## Remove a VM
 

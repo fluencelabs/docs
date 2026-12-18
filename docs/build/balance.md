@@ -60,9 +60,9 @@ Don't pay for a top-up that was canceled or has expired. If a payment arrives af
 
 ## Auto top-up
 
-Auto top-up charges a saved card and adds the amount to your balance when the balance falls below a threshold. It helps prevent your CPU VMs and GPU instances from stopping because the balance reached 0 USD.
+Auto top-up charges a saved card and adds the amount to your balance when the balance falls below a threshold. It keeps your CPU VMs from being stopped, and your GPU instances from being terminated, because the balance reached 0 USD.
 
-Auto top-up works with card payments through [Stripe](https://stripe.com/) only. It does not charge crypto or promo codes.
+Auto top-up works only with a saved card. Fluence charges it through [Stripe](https://stripe.com/). Auto top-up makes up to 3 automatic charges per day.
 
 ### Set up Auto top-up
 
@@ -70,7 +70,7 @@ Auto top-up works with card payments through [Stripe](https://stripe.com/) only.
 2. Save a payment card. The console opens the Stripe page where you enter the card details.
 3. Set the rule:
    - **Threshold**: the balance, in USD, at which Fluence charges the card.
-   - **Top-up amount**: the fixed amount, in USD, that Fluence adds each time.
+   - **Top-up amount**: the fixed amount, in USD, that Fluence adds each time. The **Billing** page shows the minimum and maximum.
    - **Monthly limit** (optional): the most Fluence charges in one calendar month.
 4. Save the rule.
 
@@ -80,16 +80,16 @@ Auto top-up works with card payments through [Stripe](https://stripe.com/) only.
 |-------|---------|
 | Off | No rule is set, or you turned it off. Fluence does not charge your card. |
 | Active | The rule works. Fluence charges the card when the balance falls below the threshold. |
-| Paused | Fluence stopped charging. This happens when a card charge fails or the monthly limit is reached. |
+| Paused | Fluence stopped charging. This happens after a failed charge or when a configured limit is reached. |
 
-To resume a paused rule, open the **Billing** page. If a charge failed, update the card, then resume the rule. If the monthly limit was reached, raise the limit or wait for the next month.
+To manage a paused rule, open the **Billing** page. Update your card or re-enable Auto top-up there.
 
 ### Undersized-rule warning
 
-If your active resources spend more than the rule can cover, the **Billing** page shows a warning. This happens when your spend grows beyond the threshold or the daily capacity of the rule. To fix it, raise the threshold or the top-up amount, as the warning recommends.
+When the spend of your active resources grows beyond what your rule can cover, the console shows the **Auto Top-up Alert** modal. This happens when the spend exceeds the safe runway, or the daily or monthly capacity of the rule. The modal recommends threshold and amount values.
 
 :::warning
-If Auto top-up is Off or Paused and your balance reaches 0 USD, Fluence stops your CPU VMs. See [If your balance runs out](./cpu_cloud/overview.md#if-your-balance-runs-out).
+If Auto top-up is Off or Paused and your balance reaches 0 USD, Fluence stops your CPU VMs and terminates your GPU instances. See [If your balance runs out](./cpu_cloud/overview.md#if-your-balance-runs-out).
 :::
 
 ## Top-up history
