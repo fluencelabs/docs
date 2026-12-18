@@ -55,7 +55,7 @@ Your VMs keep running while you have a balance, and Fluence warns you before it 
 
 1. Fluence sends low-balance emails 7 days, 3 days, and 1 day before the balance runs out. Wallet-only accounts get no emails.
 2. When the balance reaches $0, Fluence automatically stops your CPU VMs. Disks and public IP addresses stay attached and continue to be billed. You cannot start the stopped VMs until you top up. GPU instances cannot stop, so Fluence terminates them when the balance is exhausted.
-3. If the unpaid balance after suspension exceeds $20 or stays unpaid for 10 days, Fluence deletes all remaining resources, including disks and public IP addresses. The data on the disks is lost.
+3. If the unpaid balance exceeds $20 after your balance reaches $0, or stays unpaid for 10 days, Fluence deletes all remaining resources, including disks and public IP addresses. The data on the disks is lost.
 
 For top-up methods and Auto top-up, see [Payment and balance management](../balance.md).
 
@@ -79,7 +79,8 @@ Your account has limits on these resources:
 - VMs, as a count
 - vCPU, as a count
 - RAM, in GB
- The console shows an error when an action would exceed a limit.
+
+The console shows an error when an action would exceed a limit.
 
 To raise a limit, write to support@fluence.ai. State the totals you need for each resource and the workload you plan to run.
 

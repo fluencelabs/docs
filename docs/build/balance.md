@@ -62,7 +62,7 @@ Don't pay for a top-up that was canceled or has expired. If a payment arrives af
 
 Auto top-up charges a saved card and adds the amount to your balance when the balance falls below a threshold. It keeps your CPU VMs from being stopped, and your GPU instances from being terminated, because the balance reached 0 USD.
 
-Auto top-up works only with a saved card. Fluence charges it through [Stripe](https://stripe.com/). Auto top-up makes up to 3 automatic charges per day.
+Auto top-up works only with a saved card. Fluence charges it through [Stripe](https://stripe.com/). Auto top-up makes up to 50 automatic charges per day.
 
 ### Set up Auto top-up
 
