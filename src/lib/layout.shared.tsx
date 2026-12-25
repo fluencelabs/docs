@@ -10,6 +10,11 @@ export function baseOptions(): BaseLayoutProps {
     },
     links: [
       {
+        text: 'Fluence.ai',
+        url: 'https://fluence.ai',
+        external: true,
+      },
+      {
         text: 'Console',
         url: 'https://console.fluence.ai',
         external: true,
